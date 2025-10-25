@@ -3,48 +3,68 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Simin Art – Card Maker</title>
+  <title>Invite Card Generator</title>
   <style>
     :root{--bg:#0f1216;--panel:#161a20;--muted:#8b97a7;--text:#e8eef7;--accent:#47a3ff;--radius:16px;--shadow:0 10px 30px rgba(0,0,0,.35)}
     *{box-sizing:border-box}
-    body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Inter,"Helvetica Neue",Arial,sans-serif;background:linear-gradient(180deg,#0d1117,#0a0d12 40%,#0f1216);color:var(--text)}
-    .wrap{max-width:1000px;margin-inline:auto;padding:20px;display:grid;gap:16px}
-    header{display:flex;align-items:center;justify-content:space-between;gap:12px}
-    h1{font-size:clamp(18px,2.5vw,28px);margin:0;font-weight:700;letter-spacing:.3px}
-    .grid{display:grid;grid-template-columns:1fr 320px;gap:16px}
-    @media (max-width:920px){.grid{grid-template-columns:1fr}}
+    body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Inter,"Helvetica Neue",Arial,sans-serif;background:linear-gradient(180deg,#0d1117,#0a0d12 40%,#0f1216);color:var(--text);min-height:100vh}
+    .wrap{max-width:1200px;margin-inline:auto;padding:20px;display:grid;gap:16px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+    h1{font-size:clamp(20px,3vw,32px);margin:0;font-weight:700;letter-spacing:.3px}
+    .subtitle{color:var(--muted);font-size:clamp(13px,1.5vw,15px);margin-top:4px}
+    .grid{display:grid;grid-template-columns:1fr 340px;gap:20px}
+    @media (max-width:960px){.grid{grid-template-columns:1fr}}
     .panel{background:var(--panel);border:1px solid #1e2733;border-radius:var(--radius);box-shadow:var(--shadow)}
-    .canvasBox{position:relative;aspect-ratio:1320/650;min-height:300px;display:grid;place-items:center;overflow:hidden}
+    .canvasBox{position:relative;aspect-ratio:1200/630;min-height:300px;display:grid;place-items:center;overflow:hidden}
     #stage{max-width:100%;max-height:100%;width:100%}
-    .toolbar{display:grid;gap:10px;padding:14px}
-    label{font-size:12px;color:var(--muted);display:block;margin:2px 0 6px}
-    input[type="text"],button{width:100%;padding:12px;border-radius:12px;border:1px solid #263142;background:#0e131a;color:var(--text);outline:none}
-    button{cursor:pointer;background:linear-gradient(180deg,#1b2330,#111722);border:1px solid #273245}
-    button.primary{background:linear-gradient(180deg,#3aa0ff,#1975ff);border:none;color:#fff}
+    .toolbar{display:grid;gap:12px;padding:18px}
+    .input-group{display:grid;gap:6px}
+    label{font-size:13px;font-weight:500;color:var(--text);display:block}
+    label .hint{font-weight:400;color:var(--muted);font-size:12px}
+    input[type="text"]{width:100%;padding:12px;border-radius:10px;border:1px solid #263142;background:#0e131a;color:var(--text);outline:none;font-size:15px;transition:border-color .2s}
+    input[type="text"]:focus{border-color:var(--accent)}
+    input[type="text"]::placeholder{color:#4a5665}
+    button{width:100%;padding:12px;border-radius:10px;border:1px solid #273245;background:linear-gradient(180deg,#1b2330,#111722);color:var(--text);outline:none;cursor:pointer;font-size:14px;font-weight:500;transition:all .2s}
+    button:hover{background:linear-gradient(180deg,#212b3a,#151d28)}
+    button.primary{background:linear-gradient(180deg,#3aa0ff,#1975ff);border:none;color:#fff;font-weight:600}
+    button.primary:hover{background:linear-gradient(180deg,#4dabff,#2080ff)}
     button:disabled{opacity:.45;cursor:not-allowed}
-    .footer{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-top:1px solid #232c3b;color:var(--muted);font-size:12px}
+    .button-group{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .footer{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-top:1px solid #232c3b;color:var(--muted);font-size:12px}
+    .preview-badge{position:absolute;top:16px;right:16px;background:rgba(26,32,41,.9);backdrop-filter:blur(8px);border:1px solid #2a3441;padding:6px 12px;border-radius:8px;font-size:12px;color:var(--accent);font-weight:600;pointer-events:none}
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
-      <h1>🖼️ Simin Art – Name on Card</h1>
+      <div>
+        <h1>✉️ Invite Card Generator</h1>
+        <p class="subtitle">Create personalized invitation cards for your events</p>
+      </div>
     </header>
 
     <div class="grid">
       <section class="panel canvasBox">
-        <canvas id="stage" width="1320" height="650" aria-label="Preview canvas"></canvas>
+        <canvas id="stage" width="1200" height="630" aria-label="Invite card preview"></canvas>
+        <div class="preview-badge">Live Preview</div>
       </section>
 
       <aside class="panel">
         <div class="toolbar">
-          <div>
-            <label>Customer name</label>
-            <input id="nameInput" type="text" placeholder="مثلاً: سیمین حمیدی" />
+          <div class="input-group">
+            <label>Guest Name <span class="hint">— Who is receiving the invite</span></label>
+            <input id="guestInput" type="text" placeholder="e.g., Sarah Johnson" />
           </div>
-          <button id="createBtn" class="primary">Create card</button>
-          <button id="downloadPng" style="display:none">Download PNG</button>
-          <button id="downloadJpg" style="display:none">Download JPG</button>
+          
+          <div class="input-group">
+            <label>Event Host <span class="hint">— Who is hosting the event</span></label>
+            <input id="hostInput" type="text" placeholder="e.g., Michael & Emily" />
+          </div>
+          
+          <div class="button-group" id="downloadButtons" style="display:none">
+            <button id="downloadPng">Download PNG</button>
+            <button id="downloadJpg">Download JPG</button>
+          </div>
         </div>
         <div class="footer">
           <span>Resolution: <span id="resLabel">—</span></span>
@@ -59,46 +79,65 @@
     const canvas = $('#stage')
     const ctx = canvas.getContext('2d')
 
-    // Use a same-origin default file name. Put your provided JPG next to this HTML as 'default-card.jpg'.
-    // (On GitHub Pages, keep the same path/name to avoid CORS tainting.)
-    // Try several common paths/extensions for your GitHub Pages image named "Defult01"
-const DEFAULT_CANDIDATES = [
-  'Defult01',
-  'Defult01.jpg',
-  'Defult01.jpeg',
-  'Defult01.png',
-  'assets/Defult01.jpg',
-  'assets/Defult01.jpeg',
-  'assets/Defult01.png'
-]
+    const DEFAULT_CANDIDATES = [
+      'Defult01',
+      'Defult01.jpg',
+      'Defult01.jpeg',
+      'Defult01.png',
+      'assets/Defult01.jpg',
+      'assets/Defult01.jpeg',
+      'assets/Defult01.png'
+    ]
 
-    const state = { img: new Image(), name: '', created: false }
+    const state = { 
+      img: new Image(), 
+      guestName: '', 
+      hostName: '',
+      imageLoaded: false
+    }
 
     async function loadDefault(){
-      // Try candidates in order until one loads
       for(const src of DEFAULT_CANDIDATES){
         try{
           await loadImagePromise(src)
           return
-        }catch(e){/* try next */}
+        }catch(e){}
       }
-      // Fallback subtle placeholder if none found
-      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='1320' height='650'>
-          <defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#0d1117'/><stop offset='1' stop-color='#1b2330'/></linearGradient></defs>
-          <rect width='100%' height='100%' fill='url(#g)'/>
-          <g font-family='Segoe UI, Arial' fill='#c7d5e5' opacity='0.9'>
-            <text x='40' y='100' font-size='42'>Add your image as Defult01(.jpg/.png) in the same folder</text>
-          </g>
-        </svg>`
+      const svg = createDefaultCardBackground()
       const url = 'data:image/svg+xml;utf8,'+encodeURIComponent(svg)
       await loadImagePromise(url)
+    }
+
+    function createDefaultCardBackground(){
+      return `<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='630'>
+        <defs>
+          <linearGradient id='g1' x1='0' y1='0' x2='1' y2='1'>
+            <stop offset='0' stop-color='#667eea'/>
+            <stop offset='1' stop-color='#764ba2'/>
+          </linearGradient>
+          <linearGradient id='g2' x1='0' y1='0' x2='0' y2='1'>
+            <stop offset='0' stop-color='rgba(255,255,255,0.1)'/>
+            <stop offset='1' stop-color='rgba(255,255,255,0)'/>
+          </linearGradient>
+        </defs>
+        <rect width='100%' height='100%' fill='url(#g1)'/>
+        <rect width='100%' height='100%' fill='url(#g2)'/>
+        <circle cx='150' cy='100' r='80' fill='rgba(255,255,255,0.08)'/>
+        <circle cx='1050' cy='500' r='120' fill='rgba(255,255,255,0.08)'/>
+        <circle cx='900' cy='150' r='60' fill='rgba(255,255,255,0.08)'/>
+      </svg>`
     }
 
     function loadImagePromise(src){
       return new Promise((resolve,reject)=>{
         const img = new Image()
-        // Keep same-origin to avoid canvas tainting on GitHub Pages
-        img.onload = ()=>{ state.img = img; resizeCanvasToImage(); render(); resolve() }
+        img.onload = ()=>{ 
+          state.img = img
+          state.imageLoaded = true
+          resizeCanvasToImage()
+          render()
+          resolve()
+        }
         img.onerror = ()=>reject(new Error('not found'))
         img.src = src
       })
@@ -113,32 +152,117 @@ const DEFAULT_CANDIDATES = [
     }
 
     function render(){
+      if(!state.imageLoaded) return
+      
       const w = canvas.width, h = canvas.height
       ctx.clearRect(0,0,w,h)
       ctx.drawImage(state.img, 0, 0, w, h)
 
-      if(state.created && state.name){
-        drawNameInRightCard(state.name)
+      const hasGuest = state.guestName.trim().length > 0
+      const hasHost = state.hostName.trim().length > 0
+
+      if(hasGuest || hasHost){
+        drawInviteCard(state.guestName.trim(), state.hostName.trim())
         updateFileSizeLabel()
+        $('#downloadButtons').style.display = 'grid'
+      } else {
+        $('#downloadButtons').style.display = 'none'
       }
     }
 
-    // Fit and draw the name inside a box on the RIGHT card area
-    function drawNameInRightCard(text){
+    function drawInviteCard(guestName, hostName){
       const w = canvas.width, h = canvas.height
-      const box = { x: Math.round(w*0.58), y: Math.round(h*0.46), width: Math.round(w*0.34), height: Math.round(h*0.16) }
-      const fill = '#5b513a'
-      let size = Math.floor(h * 0.12)
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = fill
-      ctx.font = `700 ${size}px system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, 'Vazirmatn', sans-serif`
-      let metrics = ctx.measureText(text)
-      while((metrics.width > box.width) && size > 10){
-        size -= 2
-        ctx.font = `700 ${size}px system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, 'Vazirmatn', sans-serif`
-        metrics = ctx.measureText(text)
+      const centerX = w / 2
+      const centerY = h / 2
+
+      ctx.save()
+      
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.95)'
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.2)'
+      ctx.shadowBlur = 30
+      ctx.shadowOffsetY = 10
+      const cardW = w * 0.7
+      const cardH = h * 0.7
+      const cardX = centerX - cardW / 2
+      const cardY = centerY - cardH / 2
+      const cornerRadius = 20
+      roundRect(ctx, cardX, cardY, cardW, cardH, cornerRadius)
+      ctx.fill()
+      
+      ctx.shadowColor = 'transparent'
+      ctx.shadowBlur = 0
+      ctx.shadowOffsetY = 0
+
+      const topBorderY = cardY + 40
+      ctx.strokeStyle = 'rgba(102, 126, 234, 0.3)'
+      ctx.lineWidth = 2
+      ctx.beginPath()
+      ctx.moveTo(cardX + 60, topBorderY)
+      ctx.lineTo(cardX + cardW - 60, topBorderY)
+      ctx.stroke()
+
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+
+      ctx.fillStyle = '#667eea'
+      ctx.font = `300 ${h * 0.05}px 'Segoe UI', system-ui, sans-serif`
+      ctx.fillText("You're Invited!", centerX, cardY + 90)
+
+      if(guestName){
+        ctx.fillStyle = '#1a202c'
+        let fontSize = h * 0.12
+        ctx.font = `700 ${fontSize}px 'Segoe UI', system-ui, -apple-system, sans-serif`
+        let metrics = ctx.measureText(guestName)
+        const maxWidth = cardW * 0.85
+        while(metrics.width > maxWidth && fontSize > h * 0.04){
+          fontSize -= h * 0.005
+          ctx.font = `700 ${fontSize}px 'Segoe UI', system-ui, -apple-system, sans-serif`
+          metrics = ctx.measureText(guestName)
+        }
+        ctx.fillText(guestName, centerX, centerY)
       }
-      const cx = box.x + box.width/2, cy = box.y + box.height/2
-      ctx.fillText(text, cx, cy)
+
+      if(hostName){
+        ctx.fillStyle = '#718096'
+        ctx.font = `400 ${h * 0.04}px 'Segoe UI', system-ui, sans-serif`
+        ctx.fillText("Hosted by", centerX, cardY + cardH - 90)
+        
+        ctx.fillStyle = '#2d3748'
+        let hostFontSize = h * 0.055
+        ctx.font = `600 ${hostFontSize}px 'Segoe UI', system-ui, sans-serif`
+        let hostMetrics = ctx.measureText(hostName)
+        const maxHostWidth = cardW * 0.8
+        while(hostMetrics.width > maxHostWidth && hostFontSize > h * 0.03){
+          hostFontSize -= h * 0.003
+          ctx.font = `600 ${hostFontSize}px 'Segoe UI', system-ui, sans-serif`
+          hostMetrics = ctx.measureText(hostName)
+        }
+        ctx.fillText(hostName, centerX, cardY + cardH - 50)
+      }
+
+      const bottomBorderY = cardY + cardH - 120
+      ctx.strokeStyle = 'rgba(102, 126, 234, 0.3)'
+      ctx.lineWidth = 2
+      ctx.beginPath()
+      ctx.moveTo(cardX + 60, bottomBorderY)
+      ctx.lineTo(cardX + cardW - 60, bottomBorderY)
+      ctx.stroke()
+
+      ctx.restore()
+    }
+
+    function roundRect(ctx, x, y, width, height, radius){
+      ctx.beginPath()
+      ctx.moveTo(x + radius, y)
+      ctx.lineTo(x + width - radius, y)
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius)
+      ctx.lineTo(x + width, y + height - radius)
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height)
+      ctx.lineTo(x + radius, y + height)
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius)
+      ctx.lineTo(x, y + radius)
+      ctx.quadraticCurveTo(x, y, x + radius, y)
+      ctx.closePath()
     }
 
     function updateFileSizeLabel(){
@@ -146,28 +270,36 @@ const DEFAULT_CANDIDATES = [
         const data = canvas.toDataURL('image/png')
         const bytes = Math.ceil((data.length - (data.indexOf(',')+1)) * 3/4)
         const kb = (bytes/1024).toFixed(0)
-        $('#sizeLabel').textContent = `${kb} KB PNG est.`
+        $('#sizeLabel').textContent = `~${kb} KB`
       }catch(e){ $('#sizeLabel').textContent = '' }
     }
 
-    $('#createBtn').addEventListener('click', ()=>{
-      state.name = $('#nameInput').value.trim()
-      state.created = true
+    $('#guestInput').addEventListener('input', (e)=>{
+      state.guestName = e.target.value
       render()
-      $('#downloadPng').style.display = 'block'
-      $('#downloadJpg').style.display = 'block'
+    })
+
+    $('#hostInput').addEventListener('input', (e)=>{
+      state.hostName = e.target.value
+      render()
     })
 
     function download(type='png'){
       const mime = type==='jpg' ? 'image/jpeg' : 'image/png'
       const data = canvas.toDataURL(mime, 0.92)
       const a = document.createElement('a')
-      const safeName = (state.name || 'card').replace(/[^a-zA-Z0-9 ._-]/g,'').trim() || 'card'
-      a.download = `${safeName}.${type}`
+      const guestPart = state.guestName.replace(/[^a-zA-Z0-9 ._-]/g,'').trim() || 'guest'
+      const hostPart = state.hostName.replace(/[^a-zA-Z0-9 ._-]/g,'').trim()
+      const filename = hostPart 
+        ? `invite-${guestPart}-from-${hostPart}`.substring(0, 100)
+        : `invite-${guestPart}`
+      a.download = `${filename}.${type}`
       a.href = data
       document.body.appendChild(a)
-      a.click(); a.remove()
+      a.click()
+      a.remove()
     }
+    
     $('#downloadPng').addEventListener('click', ()=>download('png'))
     $('#downloadJpg').addEventListener('click', ()=>download('jpg'))
   </script>

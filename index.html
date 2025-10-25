@@ -9,20 +9,36 @@
     *{box-sizing:border-box}
     body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Inter,"Helvetica Neue",Arial,sans-serif;background:linear-gradient(180deg,#0d1117,#0a0d12 40%,#0f1216);color:var(--text)}
     .wrap{max-width:1000px;margin-inline:auto;padding:20px;display:grid;gap:16px}
-    header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;opacity:0;animation:fadeInDown 0.6s cubic-bezier(0.16,1,0.3,1) 0.1s forwards}
     h1{font-size:clamp(18px,2.5vw,28px);margin:0;font-weight:700;letter-spacing:.3px}
     .grid{display:grid;grid-template-columns:1fr 320px;gap:16px}
     @media (max-width:920px){.grid{grid-template-columns:1fr}}
-    .panel{background:var(--panel);border:1px solid #1e2733;border-radius:var(--radius);box-shadow:var(--shadow)}
-    .canvasBox{position:relative;aspect-ratio:1320/650;min-height:300px;display:grid;place-items:center;overflow:hidden}
-    #stage{max-width:100%;max-height:100%;width:100%}
+    .panel{background:var(--panel);border:1px solid #1e2733;border-radius:var(--radius);box-shadow:var(--shadow);transition:transform 0.3s cubic-bezier(0.16,1,0.3,1),box-shadow 0.3s cubic-bezier(0.16,1,0.3,1)}
+    .canvasBox{position:relative;aspect-ratio:1320/650;min-height:300px;display:grid;place-items:center;overflow:hidden;opacity:0;animation:fadeInScale 0.8s cubic-bezier(0.16,1,0.3,1) 0.2s forwards}
+    .canvasBox.updated{animation:cardPulse 0.6s cubic-bezier(0.16,1,0.3,1)}
+    #stage{max-width:100%;max-height:100%;width:100%;will-change:transform;transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1)}
+    #stage.render-update{animation:subtleZoom 0.5s cubic-bezier(0.16,1,0.3,1)}
     .toolbar{display:grid;gap:10px;padding:14px}
+    aside.panel{opacity:0;animation:fadeInRight 0.7s cubic-bezier(0.16,1,0.3,1) 0.3s forwards}
     label{font-size:12px;color:var(--muted);display:block;margin:2px 0 6px}
-    input[type="text"],button{width:100%;padding:12px;border-radius:12px;border:1px solid #263142;background:#0e131a;color:var(--text);outline:none}
-    button{cursor:pointer;background:linear-gradient(180deg,#1b2330,#111722);border:1px solid #273245}
+    input[type="text"],button{width:100%;padding:12px;border-radius:12px;border:1px solid #263142;background:#0e131a;color:var(--text);outline:none;transition:all 0.25s cubic-bezier(0.4,0,0.2,1)}
+    input[type="text"]:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(71,163,255,0.1);transform:translateY(-1px)}
+    button{cursor:pointer;background:linear-gradient(180deg,#1b2330,#111722);border:1px solid #273245;transform:translateZ(0);will-change:transform}
+    button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,0.3)}
+    button:active:not(:disabled){transform:translateY(0);transition-duration:0.1s}
     button.primary{background:linear-gradient(180deg,#3aa0ff,#1975ff);border:none;color:#fff}
+    button.primary:hover:not(:disabled){box-shadow:0 4px 20px rgba(58,160,255,0.4)}
     button:disabled{opacity:.45;cursor:not-allowed}
+    button[style*="display:none"]{display:none!important}
+    button.show-download{animation:fadeInButton 0.4s cubic-bezier(0.16,1,0.3,1) forwards}
     .footer{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-top:1px solid #232c3b;color:var(--muted);font-size:12px}
+    @keyframes fadeInScale{0%{opacity:0;transform:scale(0.95) translateY(10px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+    @keyframes fadeInButton{0%{opacity:0;transform:scale(0.9) translateY(5px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+    @keyframes fadeInDown{0%{opacity:0;transform:translateY(-20px)}100%{opacity:1;transform:translateY(0)}}
+    @keyframes fadeInRight{0%{opacity:0;transform:translateX(30px)}100%{opacity:1;transform:translateX(0)}}
+    @keyframes cardPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+    @keyframes subtleZoom{0%{transform:scale(1)}50%{transform:scale(1.015)}100%{transform:scale(1)}}
+    @media (prefers-reduced-motion:reduce){*{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important}}
   </style>
 </head>
 <body>
@@ -153,9 +169,22 @@ const DEFAULT_CANDIDATES = [
     $('#createBtn').addEventListener('click', ()=>{
       state.name = $('#nameInput').value.trim()
       state.created = true
+      const canvasBox = $('.canvasBox')
+      const downloadPng = $('#downloadPng')
+      const downloadJpg = $('#downloadJpg')
+      canvasBox.classList.add('updated')
+      canvas.classList.add('render-update')
       render()
-      $('#downloadPng').style.display = 'block'
-      $('#downloadJpg').style.display = 'block'
+      setTimeout(()=>{
+        canvasBox.classList.remove('updated')
+        canvas.classList.remove('render-update')
+      }, 600)
+      downloadPng.style.display = 'block'
+      downloadJpg.style.display = 'block'
+      requestAnimationFrame(()=>{
+        downloadPng.classList.add('show-download')
+        setTimeout(()=>downloadJpg.classList.add('show-download'), 100)
+      })
     })
 
     function download(type='png'){
